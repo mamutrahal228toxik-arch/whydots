@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Whydots — вход</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap&subset=cyrillic" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen overflow-hidden bg-black">
+
+  <div class="lang" id="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ru">RU</button>
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="uz">UZ</button>
+  </div>
+
+  <main class="relative min-h-screen grid place-items-center p-4">
+
+    <!-- Пушистый вопросительный знак + свет от него -->
+    <div id="toyWrap" class="absolute inset-0 grid place-items-center pointer-events-none">
+      <div id="toy">
+        <div class="glow"></div>
+        <img alt="Пушистый вопросительный знак" draggable="false">
+      </div>
+    </div>
+
+    <!-- Вход -->
+    <form id="loginCard" class="login-card w-full max-w-sm rounded-3xl px-8 pt-8 pb-9" autocomplete="off" novalidate>
+      <div class="text-center mb-6 select-none">
+        <h1 class="brand">Whydots</h1>
+      </div>
+
+      <div class="space-y-4">
+        <label class="block">
+          <span class="sr-only">Логин</span>
+          <input id="login" type="text" data-i18n-ph="login" class="field" autocomplete="username">
+        </label>
+
+        <label class="block relative">
+          <span class="sr-only">Пароль</span>
+          <input id="password" type="password" data-i18n-ph="password" class="field pr-12" autocomplete="current-password">
+          <button type="button" id="togglePass" class="absolute right-3 top-1/2 -translate-y-1/2 text-xl opacity-60 hover:opacity-100" data-i18n-aria="show">👁</button>
+        </label>
+
+        <p id="error" class="text-sm text-rose-600 min-h-[1.25rem]"></p>
+
+        <button type="submit" class="btn-main w-full rounded-2xl py-3" data-i18n="enter">Войти</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Круговое меню учителя -->
+  <section id="menuScreen" class="menu-screen" data-view="ring" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <p class="menu-logo">Whydots.</p>
+    <svg id="ringMenu" class="ring" focusable="false" viewBox="-110 -110 860 860" preserveAspectRatio="xMidYMid meet" role="presentation"></svg>
+
+    <!-- Экран: выбор группы -->
+    <div id="groupsView" class="view">
+      <h2 class="view-title" data-i18n="chooseGroup"></h2>
+      <div id="groupList" class="group-list"></div>
+      <button type="button" class="back" data-back="ring" data-i18n="back"></button>
+    </div>
+
+    <!-- Экран: ученики группы (имена и ссылки на Telegram сверху) -->
+    <div id="studentsView" class="view students-view">
+      <div id="studentRow" class="student-row"></div>
+      <div class="stu-center">
+        <h2 id="groupName" class="group-name"></h2>
+        <p class="view-hint" data-i18n="hint"></p>
+      </div>
+      <button type="button" class="back" data-back="groups" data-i18n="back"></button>
+    </div>
+    <!-- Экран: заметки об учениках -->
+    <div id="notesView" class="view students-view">
+      <div id="noteStudents" class="student-row"></div>
+      <div id="noteEmpty" class="stu-center">
+        <p class="view-hint big" data-i18n="pickStudent"></p>
+      </div>
+      <div id="notePanel" class="note-panel" hidden>
+        <h2 id="noteTitle" class="note-title"></h2>
+        <textarea id="noteText" class="note-text" data-i18n-ph="notePh" spellcheck="false"></textarea>
+        <p id="noteStatus" class="note-status"></p>
+      </div>
+      <button type="button" class="back" data-back="groups" data-i18n="back"></button>
+    </div>
+
+    <!-- Экран: добавить ученика -->
+    <div id="addView" class="view">
+      <form id="addForm" class="add-panel" autocomplete="off" novalidate>
+        <h2 id="addTitleEl" class="note-title"></h2>
+        <input id="addName" class="field" type="text" data-i18n-ph="firstName" autocomplete="off">
+        <input id="addSurname" class="field" type="text" data-i18n-ph="lastName" autocomplete="off">
+        <input id="addTg" class="field" type="text" data-i18n-ph="tgPh" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <p class="add-label" data-i18n="pickGroup"></p>
+        <div id="addGroups" class="chip-row"></div>
+        <p id="addMsg" class="add-msg"></p>
+        <button type="submit" class="btn-main add-save" data-i18n="save"></button>
+        <button type="button" id="delStu" class="btn-del" data-i18n="delete" hidden></button>
+      </form>
+      <button type="button" id="addBack" class="back" data-back="ring" data-i18n="back"></button>
+    </div>
+
+    <!-- Экран: добавить группу -->
+    <div id="addGroupView" class="view">
+      <form id="groupForm" class="add-panel wide" autocomplete="off" novalidate>
+        <h2 id="groupTitleEl" class="note-title"></h2>
+        <input id="groupInput" class="field" type="text" maxlength="24" data-i18n-ph="groupPh" autocomplete="off" spellcheck="false">
+        <p class="add-label" data-i18n="course"></p>
+        <div id="courseChips" class="chip-row"></div>
+        <div class="two-col">
+          <label class="block"><span class="add-label" data-i18n="lessonTime"></span><input id="groupTime" class="field" type="time" value="18:00"></label>
+          <label class="block"><span class="add-label" data-i18n="startDate"></span><input id="groupStart" class="field" type="date"></label>
+        </div>
+        <p class="add-label" data-i18n="weekdays"></p>
+        <div id="dayChips" class="chip-row"></div>
+        <p id="groupInfo" class="add-info"></p>
+        <p id="groupWarn" class="add-info" hidden></p>
+        <p id="groupMsg" class="add-msg"></p>
+        <button type="submit" class="btn-main add-save" data-i18n="save"></button>
+      </form>
+      <button type="button" id="groupBack" class="back" data-back="ring" data-i18n="back"></button>
+    </div>
+
+    <!-- Экран: правка (изменить / удалить) -->
+    <div id="editView" class="view students-view">
+      <div id="editStudents" class="student-row"></div>
+      <div class="stu-center">
+        <h2 id="editGroupName" class="group-name"></h2>
+        <p id="editHint" class="view-hint"></p>
+        <div class="act-row">
+          <button type="button" id="editGroupBtn" class="act-btn">
+            <svg class="ico" viewBox="0 0 24 24" focusable="false"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+            <span data-i18n="editGroupTitle"></span>
+          </button>
+          <button type="button" id="delGroupBtn" class="act-btn danger">
+            <svg class="ico" viewBox="0 0 24 24" focusable="false"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>
+            <span data-i18n="deleteGroup"></span>
+          </button>
+        </div>
+      </div>
+      <button type="button" class="back" data-back="groups" data-i18n="back"></button>
+    </div>
+
+    <!-- Экран: посещаемость -->
+    <div id="attView" class="view att-view">
+      <div id="attBox" class="att"></div>
+      <button type="button" class="back" data-back="groups" data-i18n="back"></button>
+    </div>
+
+    <!-- Выход: правый нижний угол -->
+    <button type="button" id="logoutBtn" class="exit-btn">
+      <svg class="ico" viewBox="0 0 24 24" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+      <span data-i18n="logout"></span>
+    </button>
+
+    <!-- Подтверждение удаления -->
+    <div id="confirm" class="confirm" hidden>
+      <div class="confirm-box" role="alertdialog" aria-modal="true">
+        <p id="confirmText" class="confirm-text"></p>
+        <div class="confirm-row">
+          <button type="button" id="confirmNo" class="chip" data-i18n="cancel"></button>
+          <button type="button" id="confirmYes" class="chip danger" data-i18n="delete"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+  </section>
+
+  <script src="main.js"></script>
+</body>
+</html>
